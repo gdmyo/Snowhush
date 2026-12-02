@@ -71,6 +71,8 @@ final class Renderer: NSObject, MTKViewDelegate {
     /// Where the New Year's tree is drawn, under the snow and at the screen's full resolution.
     var treeView: TreeView?
     private var treeRenderer: TreeRenderer?
+    /// Its shaders failed to build once: logged then, not tried again every frame.
+    private var treeRendererFailed = false
     private var treeDrawn = false
     var sceneLight: (CFTimeInterval) -> (light: SIMD3<Float>, shadowTint: SIMD4<Float>, rim: SIMD4<Float>, lantern: Float) = { _ in (SIMD3(repeating: 1), .zero, .zero, 0) }
     private var ambient: (light: SIMD3<Float>, shadowTint: SIMD4<Float>, rim: SIMD4<Float>, lantern: Float) = (SIMD3(repeating: 1), .zero, .zero, 0)
@@ -342,7 +344,7 @@ final class Renderer: NSObject, MTKViewDelegate {
         if !fireworksOnDesktop(simulation.fireworks, uniforms.time), let fireworks = simulation.fireworks, !fireworks.isEmpty,
            let treeRenderer = treeRenderer ?? makeTreeRenderer() {
             treeRenderer.encode(fireworks.sparks, with: encoder, uniforms: TreeUniforms(origin: .zero, size: uniforms.viewSize, time: uniforms.time, shake: SIMD2(uniforms.shake.x, uniforms.shake.y)),
-                                air: pictureAir(), covers: simulation.desktopCovers)
+                                air: pictureAir(), covers: [])
         }
         // The sparklers in the hands, in front of the tree, which stands under the snow, as the hands are.
         if let held = simulation.fireworks?.held, !held.isEmpty, let treeRenderer = treeRenderer ?? makeTreeRenderer() {
@@ -402,7 +404,13 @@ final class Renderer: NSObject, MTKViewDelegate {
     }
 
     private func makeTreeRenderer() -> TreeRenderer? {
-        treeRenderer = try? TreeRenderer(device: device, queue: queue, pixelFormat: .bgra8Unorm)
+        guard !treeRendererFailed else { return nil }
+        do {
+            treeRenderer = try TreeRenderer(device: device, queue: queue, pixelFormat: .bgra8Unorm)
+        } catch {
+            treeRendererFailed = true
+            NSLog("Snowhush: the New Year's tree and fireworks can't be drawn: \(error)")
+        }
         return treeRenderer
     }
 

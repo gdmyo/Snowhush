@@ -331,7 +331,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUSta
         halloweenItem.state = Halloween.isWanted ? .on : .off
         halloweenItem.isEnabled = modes == [.snow]
         newYearItem.state = NewYear.isWanted ? .on : .off
-        newYearItem.isEnabled = modes == [.snow]
+        newYearItem.isEnabled = true
         updateFightItems()
         maxPerformanceItem.state = Preferences.maxPerformance ? .on : .off
         behindWindowsItem.state = behindWindows ? .on : .off

@@ -3,13 +3,9 @@ import AppKit
 /// The New Year: a decorated fir stands in the snow with presents under it from December 20 until dawn on January 8,
 /// and any other day it is turned on from the menu.
 enum NewYear {
-    /// Whether it is the season, wanted or not.
-    /// Lets it be previewed on any day: defaults write com.mbezruchko.Snowhush previewNewYear -bool true
-    static func isSeason(at date: Date = Date()) -> Bool {
-        if UserDefaults.standard.bool(forKey: "previewNewYear") { return true }
-        let parts = Calendar.current.dateComponents([.month, .day, .hour], from: date)
-        return parts.month == 12 && (parts.day ?? 0) >= 20 || parts.month == 1 && ((parts.day ?? 0) < 8 || parts.day == 8 && (parts.hour ?? 0) < 6)
-    }
+    /// Whether it is the season, wanted or not: in this build every day of the year is, so the fir, the presents and
+    /// the fireworks come without waiting for December 20. It can still be turned off from the menu.
+    static func isSeason(at date: Date = Date()) -> Bool { true }
 
     /// Seconds past the New Year's midnight, from ten seconds before it, for the countdown, until the fireworks are
     /// over; nil at any other time.
@@ -120,10 +116,11 @@ enum NewYear {
 enum Holiday {
     case halloween, newYear
 
-    /// One in its season comes first, then one turned on for every day; only while snow falls on its own.
+    /// The New Year comes first, whatever falls; Halloween, only while snow falls on its own, in its season, then one
+    /// turned on for every day.
     static var current: Holiday? {
+        if NewYear.isWanted { return .newYear }
         guard Preferences.modes == [.snow] else { return nil }
-        if NewYear.isSeason(), NewYear.isWanted { return .newYear }
         if Halloween.isSeason(), Halloween.isWanted { return .halloween }
         if Preferences.newYear { return .newYear }
         if Preferences.halloween { return .halloween }

@@ -1143,15 +1143,10 @@ final class SnowSimulation {
 
     // MARK: - New Year
 
-    /// The tree belongs to the desktop, as the pumpkins do: one a window or the Dock covers sinks below the screen's
-    /// edge until it moves off it. Snow shaken off its boughs falls as loose snow and lumps.
+    /// The tree always stands in view, in front of the windows and the Dock alike, rather than sinking below the
+    /// screen's edge while one covers its corner. Snow shaken off its boughs falls as loose snow and lumps.
     private func tend(_ tree: ChristmasTree, dt: Float) {
-        let reach: Float = 24
-        let dock = layers.first(where: \.isDock).map { SIMD4($0.base.x - reach, 0, $0.base.x + $0.width + reach, $0.base.y + reach) }
-        let covers = windowFrames + (dock.map { [$0] } ?? [])
-        let left = treeX - 70, right = treeX + 70
-        let covered = covers.contains { $0.x < right && $0.z > left && $0.y < ChristmasTree.height + 20 && $0.w > 0 }
-        let target: Float = covered ? -(ChristmasTree.height + 40) : 0
+        let target: Float = 0
         tree.base = SIMD2(treeX, tree.base.y + (target - tree.base.y) * min(1, dt * 5))
         let shown = tree.base.y > -ChristmasTree.height
         tree.step(dt: dt, wind: windSpeed(), cursor: shown ? cursor : nil, cursorVelocity: cursorVelocity, thaws: thaws) { area, position, velocity, spread in

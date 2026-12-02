@@ -179,7 +179,8 @@ final class ScreenSnow {
             self.renderer.releaseFrames(of: view)
         }
         simulation.stirred = { [unowned self] in wake() }
-        renderer.fireworksOnDesktop = { [unowned self] fireworks, time in picture?.drawFireworks(fireworks, time: time) ?? false }
+        // The fireworks are drawn over everything, windows included, rather than on the desktop behind them.
+        renderer.fireworksOnDesktop = { _, _ in false }
         simulation.pictureCleared = { [unowned self] in picture?.cleared() }
         simulation.pictureChanged = { [unowned self] in picture?.refresh() }
         picture?.frost = settled.contains(.wallpaper)

@@ -1,0 +1,23 @@
+name: Mac app download
+
+# Builds Snowhush.app for Apple silicon and Intel with build.sh, signed ad hoc, and leaves it zipped as the run's
+# artifact to download: started by hand from the Actions tab, or by a push to the new-year-always branch.
+on:
+  workflow_dispatch:
+  push:
+    branches: [new-year-always]
+
+jobs:
+  mac:
+    name: Snowhush.app
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - run: ./build.sh
+      # ditto keeps the bundle's symlinks and signature intact, as zip would not.
+      - run: ditto -c -k --keepParent build/Snowhush.app Snowhush.zip
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Snowhush-mac
+          path: Snowhush.zip
